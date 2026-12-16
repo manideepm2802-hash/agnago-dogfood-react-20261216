@@ -47,7 +47,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.commit_sha != '' && inputs.commit_sha || github.sha }}
+          # Use the workflow_dispatch ref (default branch tip). Do not force ref=HEAD /
+          # empty commit_sha — that fails checkout before install/verify can run.
           persist-credentials: false
 
       - name: Initialize evidence directory
