@@ -1,0 +1,77 @@
+# AgnaGo customer VERIFY — runs on the customer's GitHub Actions minutes (₹0 host).
+# Place at: .github/workflows/agnago-verify.yml
+# Triggered by AgnaGo control plane via workflow_dispatch on branch agnago/run-<id>.
+# This workflow must NEVER receive AgnaGo BYOK keys, OAuth secrets, or delivery merge credentials.
+name: AgnaGo Verify
+
+on:
+  workflow_dispatch:
+    inputs:
+      agnago_run_id:
+        description: AgnaGo run id
+        required: false
+        default: ''
+
+# Least privilege — verification cannot create/merge PRs or write contents.
+permissions:
+  contents: read
+  actions: read
+  pull-requests: none
+  issues: none
+  deployments: none
+  packages: none
+  id-token: none
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node (if package.json)
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install Node deps
+        if: hashFiles('package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Setup Python (if requirements/pyproject)
+        if: hashFiles('requirements.txt') != '' || hashFiles('pyproject.toml') != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python deps
+        if: hashFiles('requirements.txt') != '' || hashFiles('pyproject.toml') != ''
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then pip install -e . || true; fi
+
+      - name: Run verify
+        env:
+          AGNAGO_RUN_ID: ${{ inputs.agnago_run_id }}
+        run: |
+          set -euo pipefail
+          if [ -f package.json ]; then
+            if npm run | grep -qE ' test$'; then npm test; exit 0; fi
+            if npm run | grep -qE ' verify$'; then npm run verify; exit 0; fi
+            if npm run | grep -qE ' lint$'; then npm run lint; exit 0; fi
+          fi
+          if [ -f pytest.ini ] || [ -d tests ] || [ -d test ]; then
+            python -m pytest -q; exit 0
+          fi
+          if [ -f go.mod ]; then go test ./...; exit 0; fi
+          if [ -f Cargo.toml ]; then cargo test; exit 0; fi
+          if [ -f pom.xml ]; then mvn -B test; exit 0; fi
+          echo "No recognized test runner — AgnaGo marks BLOCKED (honest incomplete), not VERIFIED."
+          exit 2
