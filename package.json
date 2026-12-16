@@ -5,6 +5,7 @@
   "description": "Public ticket board (React JSX source + Node static runtime)",
   "scripts": {
     "start": "node server.js",
+    "build": "node -e \"console.log('noop build')\"",
     "test": "node --test"
   }
 }
