@@ -243,12 +243,7 @@ jobs:
               else:
                   has_build = isinstance(scripts_dict.get("build"), str) and bool(scripts_dict["build"].strip())
                   if exec_mode == "build_verify" and not has_build:
-                      # Honest NOT_APPLICABLE — many Node fixtures only ship start/test.
-                      evidence["stages"]["build"] = {
-                          "status": "NOT_APPLICABLE",
-                          "reason": "NO_BUILD_SCRIPT",
-                      }
-                      flush_evidence()
+                      status, reason, exit_code = "BLOCKED", "BUILD_SCRIPT_MISSING_FOR_BUILD_VERIFY", 2
                   should_build = status == "PASS" and has_build and (exec_mode == "build_verify" or (has_e2e_test and isinstance(scripts_dict.get("start"), str) and bool(scripts_dict["start"].strip())))
                   if should_build:
                       b_rc, b_out = run_argv(["npm", "run", "build"])
