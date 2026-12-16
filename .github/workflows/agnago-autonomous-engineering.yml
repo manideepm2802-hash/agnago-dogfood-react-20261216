@@ -1,4 +1,4 @@
-name: AgnaGo Autonomous Engineering Worker
+﻿name: AgnaGo Autonomous Engineering Worker
 
 on:
   workflow_dispatch:
@@ -536,7 +536,7 @@ jobs:
                     testCmd =
                       process.env.AGNAGO_POLYGLOT_FULL === "1"
                         ? "mvn -B -q test"
-                        : "node -e \"console.error('AGNAGO_TEST_NOT_EXECUTED ecosystem=java_maven reason=HEAVY_DEFAULT'); process.exit(2)\"";
+                        : "bash -c \"echo AGNAGO_TEST_NOT_EXECUTED ecosystem=java_maven reason=HEAVY_DEFAULT >&2; exit 2\"";
                     heavy = true;
                   } else if (names.has("build.gradle") || names.has("build.gradle.kts")) {
                     ecosystem = "java_gradle";
@@ -544,7 +544,7 @@ jobs:
                     testCmd =
                       process.env.AGNAGO_POLYGLOT_FULL === "1"
                         ? "gradle test"
-                        : "node -e \"console.error('AGNAGO_TEST_NOT_EXECUTED ecosystem=java_gradle reason=HEAVY_DEFAULT'); process.exit(2)\"";
+                        : "bash -c \"echo AGNAGO_TEST_NOT_EXECUTED ecosystem=java_gradle reason=HEAVY_DEFAULT >&2; exit 2\"";
                     heavy = true;
                   } else if (names.has("go.mod")) {
                     ecosystem = "go";
@@ -559,14 +559,14 @@ jobs:
                     testCmd =
                       names.has("artisan")
                         ? "php artisan test"
-                        : "node -e \"console.error('AGNAGO_TEST_NOT_EXECUTED ecosystem=php reason=NO_ARTISAN'); process.exit(2)\"";
+                        : "bash -c \"echo AGNAGO_TEST_NOT_EXECUTED ecosystem=php reason=NO_ARTISAN >&2; exit 2\"";
                     heavy = true;
                   } else if (names.has("Gemfile")) {
                     ecosystem = "ruby";
                     testCmd =
                       process.env.AGNAGO_POLYGLOT_FULL === "1"
                         ? "bundle exec rspec || bundle exec rake test"
-                        : "node -e \"console.error('AGNAGO_TEST_NOT_EXECUTED ecosystem=ruby reason=HEAVY_DEFAULT'); process.exit(2)\"";
+                        : "bash -c \"echo AGNAGO_TEST_NOT_EXECUTED ecosystem=ruby reason=HEAVY_DEFAULT >&2; exit 2\"";
                     heavy = true;
                   } else if ([...names].some((n) => n.endsWith(".csproj") || n.endsWith(".sln"))) {
                     ecosystem = "dotnet";
@@ -574,7 +574,7 @@ jobs:
                     testCmd =
                       process.env.AGNAGO_POLYGLOT_FULL === "1"
                         ? "dotnet test --no-restore"
-                        : "node -e \"console.error('AGNAGO_TEST_NOT_EXECUTED ecosystem=dotnet reason=HEAVY_DEFAULT'); process.exit(2)\"";
+                        : "bash -c \"echo AGNAGO_TEST_NOT_EXECUTED ecosystem=dotnet reason=HEAVY_DEFAULT >&2; exit 2\"";
                     heavy = true;
                   }
                   if (ecosystem) projects.push({ root: rel || ".", absDir: dir, ecosystem, buildCmd, testCmd, heavy });
@@ -682,7 +682,7 @@ jobs:
                       ecosystem: "generated_tests_no_runner",
                       buildSkipped: true,
                       buildStatus: "NOT_APPLICABLE",
-                      testCommand: "node -e \"console.error('AGNAGO_TEST_NOT_EXECUTED reason=NEED_AC_RUNNER'); process.exit(2)\"",
+                      testCommand: "bash -c \"echo AGNAGO_TEST_NOT_EXECUTED reason=NEED_AC_RUNNER >&2; exit 2\"",
                       testExitCode: 2,
                       status: "NOT_EXECUTED",
                       patchedFiles: patchedPaths.slice(0, 20),
