@@ -16,21 +16,6 @@ on:
         required: false
         default: verify
         type: string
-      commit_sha:
-        description: Optional authorized commit SHA (dispatch ref used when empty)
-        required: false
-        default: ''
-        type: string
-      run_context_url:
-        description: Optional AgnaGo run context URL
-        required: false
-        default: ''
-        type: string
-      agnago_public_base_url:
-        description: Optional AgnaGo public control-plane base URL
-        required: false
-        default: ''
-        type: string
 
 permissions:
   contents: read
@@ -47,7 +32,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.commit_sha != '' && inputs.commit_sha || github.sha }}
           persist-credentials: false
 
       - name: Initialize evidence directory
@@ -56,9 +40,6 @@ jobs:
           AGNAGO_RUN_ID: ${{ inputs.agnago_run_id }}
           AGNAGO_REUSABLE_SHA: 714a1c3d38f1934e8f437577bb12d180612df073
           AGNAGO_EXEC_MODE: ${{ inputs.execution_mode }}
-          AGNAGO_COMMIT_SHA: ${{ inputs.commit_sha }}
-          AGNAGO_RUN_CONTEXT_URL: ${{ inputs.run_context_url }}
-          AGNAGO_PUBLIC_BASE_URL: ${{ inputs.agnago_public_base_url }}
         run: |
           mkdir -p .agnago-actions/reports
           python3 - <<'PY'
